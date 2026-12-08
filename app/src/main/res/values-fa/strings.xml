@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AccessTube</string>
+    <string name="back">بازگشت</string>
+    <string name="home_title">خانه</string>
+    <string name="home_placeholder">این نسخه‌ی اولیه است. جستجو و پخش در مرحله‌ی بعد اضافه می‌شود.</string>
+    <string name="settings">تنظیمات</string>
+
+    <string name="cat_appearance">ظاهر</string>
+    <string name="cat_appearance_sum">پوسته و رنگ‌ها</string>
+    <string name="cat_playback">پخش</string>
+    <string name="cat_playback_sum">پخش خودکار، پخش در پس‌زمینه و تصویر در تصویر</string>
+    <string name="cat_downloads">دانلودها</string>
+    <string name="cat_downloads_sum">کیفیت پیش‌فرض و شرایط دانلود</string>
+    <string name="cat_accessibility">دسترس‌پذیری</string>
+    <string name="cat_accessibility_sum">بازخورد لمسی و اعلام وضعیت</string>
+    <string name="cat_account">حساب کاربری</string>
+    <string name="cat_account_sum">ورود به حساب</string>
+    <string name="cat_community">کانال ما</string>
+    <string name="cat_community_sum">عضویت در کانال و پیام دعوت</string>
+    <string name="cat_about">درباره‌ی برنامه</string>
+    <string name="cat_about_sum">نسخه و اطلاعات</string>
+
+    <string name="theme">پوسته</string>
+    <string name="theme_system">مطابق سیستم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تیره</string>
+    <string name="dynamic_color">رنگ‌های پویا</string>
+    <string name="dynamic_color_sum">استفاده از رنگ‌های تصویر زمینه (اندروید ۱۲ به بالا)</string>
+
+    <string name="autoplay">پخش خودکار ویدیوی بعدی</string>
+    <string name="background_playback">پخش در پس‌زمینه</string>
+    <string name="background_playback_sum">ادامه‌ی پخش با بسته شدن برنامه یا خاموش شدن صفحه</string>
+    <string name="pip">تصویر در تصویر</string>
+
+    <string name="download_quality">کیفیت پیش‌فرض دانلود</string>
+    <string name="quality_best">بهترین کیفیت موجود</string>
+    <string name="quality_1080">1080p</string>
+    <string name="quality_720">720p</string>
+    <string name="quality_480">480p</string>
+    <string name="quality_360">360p</string>
+    <string name="quality_audio">فقط صدا</string>
+    <string name="wifi_only">دانلود فقط با وای‌فای</string>
+
+    <string name="haptics">بازخورد لمسی</string>
+    <string name="haptics_sum">لرزش کوتاه هنگام استفاده از کنترل‌های پخش</string>
+    <string name="announce_progress">اعلام پیشرفت</string>
+    <string name="announce_progress_sum">خواندن پیشرفت دانلود و پخش برای صفحه‌خوان</string>
+
+    <string name="account_info">ورود به حساب کاربری در یک مرحله‌ی بعدی اضافه می‌شود.</string>
+
+    <string name="join_channel">عضویت در کانال ما</string>
+    <string name="join_channel_sum">لینک کانال را باز می‌کند</string>
+    <string name="show_invite">نمایش پیام دعوت هنگام باز شدن برنامه</string>
+
+    <string name="version">نسخه</string>
+    <string name="open_source">متن‌باز</string>
+    <string name="open_source_sum">کد این برنامه متن‌باز است</string>
+
+    <string name="invite_title">عضویت در کانال ما</string>
+    <string name="invite_text">اخبار، آپدیت‌ها و نسخه‌های جدید برنامه را در کانال ما دنبال کنید.</string>
+    <string name="invite_join">عضو می‌شوم</string>
+    <string name="invite_later">فعلاً نه</string>
+    <string name="invite_dont_show">دیگر نمایش نده</string>
+    <string name="cancel">انصراف</string>
+</resources>

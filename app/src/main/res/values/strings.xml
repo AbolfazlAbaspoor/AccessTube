@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AccessTube</string>
+    <string name="back">Back</string>
+    <string name="home_title">Home</string>
+    <string name="home_placeholder">This is the first build. Search and playback arrive in the next milestone.</string>
+    <string name="settings">Settings</string>
+
+    <string name="cat_appearance">Appearance</string>
+    <string name="cat_appearance_sum">Theme and colors</string>
+    <string name="cat_playback">Playback</string>
+    <string name="cat_playback_sum">Autoplay, background playback, picture in picture</string>
+    <string name="cat_downloads">Downloads</string>
+    <string name="cat_downloads_sum">Default quality and download conditions</string>
+    <string name="cat_accessibility">Accessibility</string>
+    <string name="cat_accessibility_sum">Haptic feedback and spoken status</string>
+    <string name="cat_account">Account</string>
+    <string name="cat_account_sum">Signing in to your account</string>
+    <string name="cat_community">Our channel</string>
+    <string name="cat_community_sum">Join the channel and invitation message</string>
+    <string name="cat_about">About</string>
+    <string name="cat_about_sum">Version and information</string>
+
+    <string name="theme">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Dynamic colors</string>
+    <string name="dynamic_color_sum">Use colors from your wallpaper (Android 12 and later)</string>
+
+    <string name="autoplay">Autoplay next video</string>
+    <string name="background_playback">Background playback</string>
+    <string name="background_playback_sum">Keep playing when the app is closed or the screen is off</string>
+    <string name="pip">Picture in picture</string>
+
+    <string name="download_quality">Default download quality</string>
+    <string name="quality_best">Best available</string>
+    <string name="quality_1080">1080p</string>
+    <string name="quality_720">720p</string>
+    <string name="quality_480">480p</string>
+    <string name="quality_360">360p</string>
+    <string name="quality_audio">Audio only</string>
+    <string name="wifi_only">Download on Wi-Fi only</string>
+
+    <string name="haptics">Haptic feedback</string>
+    <string name="haptics_sum">Vibrate briefly when using player controls</string>
+    <string name="announce_progress">Announce progress</string>
+    <string name="announce_progress_sum">Speak download and playback progress to screen readers</string>
+
+    <string name="account_info">Signing in to your account is planned for a later milestone.</string>
+
+    <string name="join_channel">Join our channel</string>
+    <string name="join_channel_sum">Opens our channel link</string>
+    <string name="show_invite">Show the invitation at launch</string>
+
+    <string name="version">Version</string>
+    <string name="open_source">Open source</string>
+    <string name="open_source_sum">The code of this app is open source</string>
+
+    <string name="invite_title">Join our channel</string>
+    <string name="invite_text">Get news, updates and new versions of the app in our channel.</string>
+    <string name="invite_join">Join</string>
+    <string name="invite_later">Not now</string>
+    <string name="invite_dont_show">Don\'t show this again</string>
+    <string name="cancel">Cancel</string>
+</resources>
