@@ -63,4 +63,22 @@
     <string name="invite_later">فعلاً نه</string>
     <string name="invite_dont_show">دیگر نمایش نده</string>
     <string name="cancel">انصراف</string>
+    <string name="cat_updates">به‌روزرسانی</string>
+    <string name="cat_updates_sum">بررسی نسخه‌ی جدید</string>
+    <string name="check_updates">بررسی به‌روزرسانی</string>
+    <string name="check_updates_sum">همین حالا دنبال نسخه‌ی جدیدتر بگرد</string>
+    <string name="auto_check_updates">بررسی خودکار هنگام باز شدن برنامه</string>
+    <string name="auto_check_updates_sum">فقط وقتی نسخه‌ی جدید باشد خبر می‌دهد</string>
+    <string name="update_not_configured">منبع به‌روزرسانی هنوز تنظیم نشده است.</string>
+    <string name="update_checking">در حال بررسی به‌روزرسانی…</string>
+    <string name="update_uptodate">نسخه‌ی شما آخرین نسخه است.</string>
+    <string name="update_available_title">نسخه‌ی جدید موجود است: %1$s</string>
+    <string name="update_download">دانلود و نصب</string>
+    <string name="update_later">بعداً</string>
+    <string name="update_downloading">در حال دانلود… %1$d%%</string>
+    <string name="update_permission_title">اجازه‌ی نصب به‌روزرسانی</string>
+    <string name="update_permission_text">اندروید یک بار از شما اجازه می‌خواهد تا این برنامه بتواند خودش را به‌روز کند. در صفحه‌ی بعد آن را روشن کنید، برگردید و دوباره امتحان کنید.</string>
+    <string name="update_permission_open">باز کردن تنظیمات</string>
+    <string name="update_error">به‌روزرسانی ناموفق بود</string>
+    <string name="ok">باشه</string>
 </resources>

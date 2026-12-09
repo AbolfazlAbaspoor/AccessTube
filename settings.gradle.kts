@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AccessTube"
-include(":app")
+include(":app", ":updater")

@@ -17,7 +17,7 @@ import com.abolfazl.accesstube.settings.AppSettings
 
 object SettingsRoutes {
     const val PREFIX = "settings/"
-    val categories = listOf("appearance", "playback", "downloads", "accessibility", "account", "community", "about")
+    val categories = listOf("appearance", "playback", "downloads", "accessibility", "account", "updates", "community", "about")
 }
 
 fun categoryTitle(id: String): Int = when (id) {
@@ -26,6 +26,7 @@ fun categoryTitle(id: String): Int = when (id) {
     "downloads" -> R.string.cat_downloads
     "accessibility" -> R.string.cat_accessibility
     "account" -> R.string.cat_account
+    "updates" -> R.string.cat_updates
     "community" -> R.string.cat_community
     else -> R.string.cat_about
 }
@@ -36,6 +37,7 @@ private fun categorySummary(id: String): Int = when (id) {
     "downloads" -> R.string.cat_downloads_sum
     "accessibility" -> R.string.cat_accessibility_sum
     "account" -> R.string.cat_account_sum
+    "updates" -> R.string.cat_updates_sum
     "community" -> R.string.cat_community_sum
     else -> R.string.cat_about_sum
 }
@@ -65,7 +67,7 @@ fun SettingsHomeScreen(onOpen: (String) -> Unit) {
 }
 
 @Composable
-fun SettingsCategoryScreen(id: String, settings: AppSettings) {
+fun SettingsCategoryScreen(id: String, settings: AppSettings, updates: UpdateController) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         when (id) {
@@ -143,6 +145,23 @@ fun SettingsCategoryScreen(id: String, settings: AppSettings) {
 
             "account" -> {
                 SettingsInfo(stringResource(R.string.cat_account), stringResource(R.string.account_info))
+            }
+
+            "updates" -> {
+                if (!updates.isConfigured) {
+                    SettingsInfo(stringResource(R.string.cat_updates), stringResource(R.string.update_not_configured))
+                } else {
+                    SettingsLink(
+                        stringResource(R.string.check_updates),
+                        stringResource(R.string.check_updates_sum),
+                    ) { updates.check(silent = false) }
+                    SettingsSwitch(
+                        stringResource(R.string.auto_check_updates),
+                        stringResource(R.string.auto_check_updates_sum),
+                        settings.autoCheckUpdates.value,
+                        settings.autoCheckUpdates::set,
+                    )
+                }
             }
 
             "community" -> {

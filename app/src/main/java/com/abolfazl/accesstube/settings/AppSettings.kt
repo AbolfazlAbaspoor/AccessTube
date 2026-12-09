@@ -47,6 +47,9 @@ class AppSettings(context: Context) {
     val hapticFeedback = BoolPref(sp, "haptic_feedback", true)
     val announceProgress = BoolPref(sp, "announce_progress", true)
 
+    // Updates
+    val autoCheckUpdates = BoolPref(sp, "auto_check_updates", true)
+
     // Community
     val showChannelPrompt = BoolPref(sp, "show_channel_prompt", true)
 }

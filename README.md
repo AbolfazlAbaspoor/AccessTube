@@ -9,24 +9,19 @@
 
 همه‌ی نسخه‌ها باید با **یک** keystore امضا شوند، وگرنه آپدیت نصب نمی‌شود («App not installed»).
 
-۱. ساخت keystore با keytool خودِ JDK (در cmd؛ مسیر را با JDK خودت عوض کن):
+۱. فایل `tools\make_keys.cmd` را اجرا کن (از JDK داخل `D:\Android Tools` استفاده می‌کند). این‌ها در `D:\Android Tools\output\signing-keys` ساخته می‌شود:
 
-    "D:\Android Tools\jdk\bin\keytool.exe" -genkeypair -v -keystore accesstube-release.keystore -alias accesstube -keyalg RSA -keysize 2048 -validity 10000
+- `KEYSTORE_BASE64.txt`، `KEYSTORE_PASSWORD.txt`، `KEY_ALIAS.txt`، `KEY_PASSWORD.txt` : محتوای هر کدام یک Secret است
+- `accesstube-release.keystore` : خود کلید
 
-رمزها را خودت وارد می‌کنی. **از فایل و رمزها چند نسخه‌ی پشتیبان بگیر.** اگر گم شوند دیگر نمی‌شود آپدیت داد.
+**از کل این پوشه چند نسخه‌ی پشتیبان بگیر.** اگر گم شود دیگر نمی‌شود آپدیت داد. کلید را به هیچ‌کس نده و در مخزن نگذار.
 
-۲. تبدیل فایل به base64 (در PowerShell):
+۲. در GitHub: Settings → Secrets and variables → Actions → New repository secret. چهار Secret با **همین نام‌ها** بساز و محتوای کامل فایل هم‌نامش را بچسبان.
 
-    [Convert]::ToBase64String([IO.File]::ReadAllBytes("accesstube-release.keystore")) | Set-Clipboard
-
-۳. در GitHub: Settings → Secrets and variables → Actions → New repository secret. چهار Secret بساز:
-
-- `KEYSTORE_BASE64` : همان متن کپی‌شده
-- `KEYSTORE_PASSWORD` : رمز keystore
-- `KEY_ALIAS` : `accesstube` (یا هر aliasی که دادی)
-- `KEY_PASSWORD` : رمز کلید
-
-۴. فایل keystore را هرگز در مخزن نگذار (در `.gitignore` هست).
+## انتشار نسخه‌ی جدید و به‌روزرسانی داخل برنامه
+۱. در `Config.kt` مقدارهای `GITHUB_OWNER` و `GITHUB_REPO` را پر کن (مخزن باید public باشد).
+۲. برای انتشار، یک تگ بزن، مثلاً `v0.2.0`. بیلد خودکار یک Release با APK می‌سازد و `versionName` از روی تگ تنظیم می‌شود.
+۳. برنامه‌های نصب‌شده آخرین Release را چک می‌کنند و پیشنهاد نصب می‌دهند. ماژول `updater` مستقل است و در برنامه‌های دیگر هم قابل استفاده است.
 
 ## بیلد
 با هر push به شاخه‌ی `main` یا از تب Actions با «Run workflow». APK امضاشده در بخش Artifacts می‌آید.

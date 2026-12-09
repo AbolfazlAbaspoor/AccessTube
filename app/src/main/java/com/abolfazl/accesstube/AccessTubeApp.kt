@@ -29,6 +29,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +73,11 @@ private fun AppNavigation(settings: AppSettings) {
     fun pop() { if (stack.size > 1) stack = ArrayList(stack.dropLast(1)) }
     BackHandler(enabled = stack.size > 1) { pop() }
 
+    val updates = remember { UpdateController(context.applicationContext) }
+    LaunchedEffect(Unit) {
+        if (settings.autoCheckUpdates.value) updates.check(silent = true)
+    }
+
     // The channel invitation is decided once, when the app starts.
     var showInvite by remember { mutableStateOf(settings.showChannelPrompt.value) }
 
@@ -107,10 +113,12 @@ private fun AppNavigation(settings: AppSettings) {
                     Text(stringResource(R.string.home_placeholder), style = MaterialTheme.typography.bodyLarge)
                 }
                 route == "settings" -> SettingsHomeScreen(onOpen = { push(SettingsRoutes.PREFIX + it) })
-                else -> SettingsCategoryScreen(route.removePrefix(SettingsRoutes.PREFIX), settings)
+                else -> SettingsCategoryScreen(route.removePrefix(SettingsRoutes.PREFIX), settings, updates)
             }
         }
     }
+
+    UpdateDialogs(updates)
 
     if (showInvite) {
         ChannelInviteDialog(

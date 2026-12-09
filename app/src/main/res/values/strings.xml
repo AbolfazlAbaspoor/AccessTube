@@ -63,4 +63,22 @@
     <string name="invite_later">Not now</string>
     <string name="invite_dont_show">Don\'t show this again</string>
     <string name="cancel">Cancel</string>
+    <string name="cat_updates">Updates</string>
+    <string name="cat_updates_sum">Check for new versions</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="check_updates_sum">Look for a newer version now</string>
+    <string name="auto_check_updates">Check automatically at launch</string>
+    <string name="auto_check_updates_sum">Only tells you when a new version exists</string>
+    <string name="update_not_configured">The update source is not set yet.</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_uptodate">You have the latest version.</string>
+    <string name="update_available_title">New version available: %1$s</string>
+    <string name="update_download">Download and install</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_permission_title">Allow installing updates</string>
+    <string name="update_permission_text">Android needs your permission once so this app can install its own updates. Turn it on in the next screen, come back, and try again.</string>
+    <string name="update_permission_open">Open settings</string>
+    <string name="update_error">Update failed</string>
+    <string name="ok">OK</string>
 </resources>
