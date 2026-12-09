@@ -32,7 +32,7 @@ android {
 
     defaultConfig {
         applicationId = "com.abolfazl.accesstube"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = versionCodeValue
         versionName = versionNameValue
