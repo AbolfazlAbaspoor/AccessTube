@@ -1,0 +1,109 @@
+name: Import project zip
+
+# Phone-friendly update: upload the project ZIP into the folder "incoming" of the repository
+# (github.com > Add file > Upload files). This workflow checks and unpacks it, replaces the source,
+# keeps the workflow files untouched, deletes the zip, and starts the build.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "incoming/*.zip"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: import-zip
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check and unpack the zip
+        run: |
+          set -euo pipefail
+          zip=$(ls incoming/*.zip | head -n 1)
+          echo "Using $zip"
+          echo "$zip" > "$RUNNER_TEMP/zipname.txt"
+          unzip -tq "$zip" > /dev/null || { echo "::error::The file is not a valid ZIP."; exit 1; }
+          # Refuse unsafe paths before extracting anything.
+          if unzip -Z1 "$zip" | grep -E '(^|/)\.\.(/|$)|^/' > /dev/null; then
+            echo "::error::The ZIP contains unsafe paths."; exit 1
+          fi
+          if [ "$(unzip -Z1 "$zip" | wc -l)" -gt 5000 ]; then
+            echo "::error::The ZIP has more than 5000 entries."; exit 1
+          fi
+          rm -rf "$RUNNER_TEMP/new" && mkdir -p "$RUNNER_TEMP/new"
+          unzip -q "$zip" -d "$RUNNER_TEMP/new"
+          # The project root is the folder that contains settings.gradle.kts.
+          settings=$(find "$RUNNER_TEMP/new" -maxdepth 3 -name settings.gradle.kts | head -n 1)
+          if [ -z "$settings" ]; then
+            echo "::error::settings.gradle.kts was not found in the ZIP, so it does not look like the project."; exit 1
+          fi
+          root=$(dirname "$settings")
+          echo "$root" > "$RUNNER_TEMP/root.txt"
+          # Never accept secrets or build leftovers.
+          bad=$(cd "$root" && find . \( -name '*.keystore' -o -name '*.jks' -o -name 'keystore.properties' \
+                  -o -name 'local.properties' -o -name '.env' -o -name '*.pem' -o -name '*.p12' \
+                  -o -name 'id_rsa*' -o -name '.git' \) | head -n 20)
+          if [ -n "$bad" ]; then
+            echo "::error::The ZIP contains files that must never be uploaded:"; echo "$bad"; exit 1
+          fi
+          if (cd "$root" && grep -rIl -E 'BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' . 2>/dev/null | head -n 5 | grep .); then
+            echo "::error::The files above look like they contain a private key or access token."; exit 1
+          fi
+
+      - name: Replace the source
+        run: |
+          set -euo pipefail
+          root=$(cat "$RUNNER_TEMP/root.txt")
+          zip=$(cat "$RUNNER_TEMP/zipname.txt")
+          # Keep the repository's own workflow files exactly as they are (the built-in token cannot change them).
+          rm -rf "$RUNNER_TEMP/keep" && mkdir -p "$RUNNER_TEMP/keep"
+          if [ -d .github/workflows ]; then cp -a .github/workflows "$RUNNER_TEMP/keep/workflows"; fi
+          # Everything is replaced, so files removed in the new version really disappear.
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$root"/. .
+          rm -rf .github/workflows incoming
+          if [ -d "$RUNNER_TEMP/keep/workflows" ]; then mkdir -p .github && cp -a "$RUNNER_TEMP/keep/workflows" .github/workflows; fi
+          # The folder "incoming" stays (with its note); the zip is removed.
+          mkdir -p incoming
+          printf '%s\n' 'Upload the project ZIP into THIS folder (github.com > Add file > Upload files).' \
+            'The "Import project zip" workflow unpacks it, replaces the source, deletes the zip and starts the build.' > incoming/README.txt
+          rm -f "$zip"
+          git add -A
+
+      - name: Summary and commit
+        run: |
+          set -euo pipefail
+          added=$(git diff --cached --name-status | grep -c '^A' || true)
+          changed=$(git diff --cached --name-status | grep -c '^M' || true)
+          removed=$(git diff --cached --name-status | grep -c '^D' || true)
+          {
+            echo "## Import project zip"
+            echo "- Added: $added"
+            echo "- Changed: $changed"
+            echo "- Removed: $removed"
+            echo
+            echo '```'
+            git diff --cached --name-status | head -n 200
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if git diff --cached --quiet; then echo "Nothing changed"; echo "CHANGED=false" >> "$GITHUB_ENV"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Import project zip"
+          git push origin HEAD:main
+          echo "CHANGED=true" >> "$GITHUB_ENV"
+
+      # A push made with the built-in token does not start other workflows, so start the build explicitly.
+      - name: Start the build
+        if: env.CHANGED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref main
