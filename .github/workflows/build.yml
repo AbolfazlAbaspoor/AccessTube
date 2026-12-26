@@ -1,22 +1,28 @@
 name: Build APK
 
-# Only release builds are made (never debug): they are signed with your fixed key,
-# so every APK can be installed over the previous one.
-#   - push to main / manual run : builds a signed APK and keeps it as an artifact
-#   - push a tag like v0.2.0    : also publishes a GitHub Release (what the in-app updater reads)
-
+# Only RELEASE builds are made (never debug). They are signed with your fixed key, so every APK
+# can be installed over the previous one. Every successful build is published as a GitHub Release
+# named after appVersionName in gradle.properties; the same version is replaced, not duplicated.
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    paths-ignore:
+      - "incoming/**"
+      - "docs/**"
+      - "**.md"
+      - "tools/**"
   workflow_dispatch:
 
-permissions:
-  contents: write
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
@@ -37,7 +43,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "Secret KEYSTORE_BASE64 is missing. See README.md." ; exit 1
+            echo "::error::Secret KEYSTORE_BASE64 is missing. See README.md."; exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
@@ -47,24 +53,47 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Show the APK size
         run: |
-          ARGS=""
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            ARGS="-PappVersionName=${GITHUB_REF_NAME#v}"   # tag v0.2.0 -> versionName 0.2.0
-          fi
-          gradle :app:assembleRelease $ARGS --no-daemon --stacktrace
+          ls -l app/build/outputs/apk/release/
+          size=$(stat -c %s app/build/outputs/apk/release/*.apk)
+          echo "APK size: $((size / 1024)) KB" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: AccessTube-release-apk
+          name: AccessTube-apk
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
 
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      # What is new (from changelog.txt and changelog-fa.txt) becomes the text of the Release.
+      - name: Publish a GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
-          cp "$APK" "AccessTube-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "AccessTube-${GITHUB_REF_NAME}.apk" \
-            --title "$GITHUB_REF_NAME" --generate-notes
+          set -eo pipefail
+          ver=$(grep -E '^appVersionName=' gradle.properties | head -n 1 | cut -d= -f2 | tr -d '\r ')
+          tag="v$ver"
+          file="AccessTube-$ver.apk"
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -n 1)" "$file"
+          section() {  # prints the items of version $ver from file $1, without the {action} marks
+            awk -v v="$ver" '/^## /{p=($2==v); next} p && /^- /' "$1" 2>/dev/null | sed -E 's/[[:space:]]*\{[a-z_]+\}[[:space:]]*$//'
+          }
+          en=$(section app/src/main/assets/changelog.txt || true)
+          fa=$(section app/src/main/assets/changelog-fa.txt || true)
+          {
+            echo "## English"
+            if [ -n "$en" ]; then echo "$en"; else echo "- AccessTube $ver"; fi
+            echo
+            echo "## فارسی"
+            if [ -n "$fa" ]; then echo "$fa"; else echo "- AccessTube $ver"; fi
+          } > "$RUNNER_TEMP/notes.md"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release upload "$tag" "$file" --clobber
+          else
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "AccessTube $ver" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi
+          echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"
