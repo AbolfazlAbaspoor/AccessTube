@@ -17,4 +17,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-// No dependencies on purpose: this module only uses the Android SDK, so any app can drop it in.
+
+dependencies {
+    // FileProvider (to hand the downloaded APK to Android's installer) and NotificationCompat.
+    implementation("androidx.core:core-ktx:1.19.1")
+}

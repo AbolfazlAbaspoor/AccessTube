@@ -1,35 +1,51 @@
 # AccessTube
 
 یک کلاینت دسترس‌پذیر و متن‌باز برای سایت‌های ویدیویی (شروع با یوتیوب، بعداً آپارات و غیره) برای اندروید.
+حداقل اندروید ۷٫۰ (API 24).
 
-## مرحله‌ی ۰ (این بسته)
-اسکلت پروژه، بیلد خودکار با GitHub Actions، امضای ثابت برای آپدیت روی نسخه‌ی قبلی، و صفحه‌ی تنظیمات.
+## امکانات فعلی (نسخه‌ی ۰٫۲٫۰)
+- جستجوی یوتیوب و پخش ویدیو (NewPipe Extractor + Media3)، انتخاب کیفیت، «فقط صدا»، سرعت پخش، ۱۰ ثانیه جلو/عقب
+- تنظیمات در صفحه‌های جدا برای هر دسته
+- صفحه‌ی «به‌روزرسانی و تغییرات»: پیدا کردن نسخه‌ی جدید از GitHub، دانلود در پس‌زمینه با DownloadManager، بررسی SHA-256 فایل، نکته‌های مخصوص کاربر، فهرست تغییرات
+- دعوت به کانال تلگرام
 
 ## راه‌اندازی یک‌باره‌ی امضا (بسیار مهم)
 
-همه‌ی نسخه‌ها باید با **یک** keystore امضا شوند، وگرنه آپدیت نصب نمی‌شود («App not installed»).
+همه‌ی نسخه‌ها باید با **یک** کلید امضا شوند، وگرنه آپدیت روی نسخه‌ی قبلی نصب نمی‌شود.
+اگر این کار را قبلاً کرده‌ای و Secretها در GitHub هستند، همان‌ها می‌مانند.
 
-۱. فایل `tools\make_keys.cmd` را اجرا کن (از JDK داخل `D:\Android Tools` استفاده می‌کند). این‌ها در `D:\Android Tools\output\signing-keys` ساخته می‌شود:
+۱. `tools\make_keys.cmd` را روی ویندوز اجرا کن. چهار فایل متنی و خود کلید در `D:\Android Tools\output\signing-keys` ساخته می‌شود.
+**از کل پوشه چند نسخه‌ی پشتیبان بگیر.** اگر گم شود دیگر نمی‌شود آپدیت داد. کلید را در مخزن نگذار.
+۲. در GitHub: Settings ← Secrets and variables ← Actions، چهار Secret با این نام‌ها بساز و محتوای فایل هم‌نامش را بچسبان:
+`KEYSTORE_BASE64`، `KEYSTORE_PASSWORD`، `KEY_ALIAS`، `KEY_PASSWORD`
 
-- `KEYSTORE_BASE64.txt`، `KEYSTORE_PASSWORD.txt`، `KEY_ALIAS.txt`، `KEY_PASSWORD.txt` : محتوای هر کدام یک Secret است
-- `accesstube-release.keystore` : خود کلید
+## هر بار که نسخه‌ی جدید می‌فرستی (با گوشی یا کامپیوتر)
 
-**از کل این پوشه چند نسخه‌ی پشتیبان بگیر.** اگر گم شود دیگر نمی‌شود آپدیت داد. کلید را به هیچ‌کس نده و در مخزن نگذار.
+۱. در github.com برو به مخزن ← پوشه‌ی `incoming` ← Add file ← Upload files و **zip کل پروژه** را آنجا آپلود کن و Commit بزن.
+۲. workflow با نام «Import project zip» خودش zip را بررسی می‌کند (فایل کلید، توکن و مسیر ناامن را رد می‌کند)، سورس را کامل جایگزین می‌کند (فایل‌های حذف‌شده هم پاک می‌شوند)، zip را پاک می‌کند، commit می‌کند و بیلد را شروع می‌کند.
+۳. workflow «Build APK» فقط نسخه‌ی release می‌سازد (هیچ‌وقت debug)، با کلید ثابت امضا می‌کند و یک GitHub Release با نام `v<نسخه>` منتشر می‌کند. اگر همان نسخه قبلاً بوده، فایلش جایگزین می‌شود.
+۴. برنامه‌های نصب‌شده از Release خبردار می‌شوند و پیشنهاد آپدیت می‌دهند.
 
-۲. در GitHub: Settings → Secrets and variables → Actions → New repository secret. چهار Secret با **همین نام‌ها** بساز و محتوای کامل فایل هم‌نامش را بچسبان.
+APK را می‌توانی از همان Release یا از Artifacts همان اجرای Actions بگیری.
 
-## انتشار نسخه‌ی جدید و به‌روزرسانی داخل برنامه
-۱. در `Config.kt` مقدارهای `GITHUB_OWNER` و `GITHUB_REPO` را پر کن (مخزن باید public باشد).
-۲. برای انتشار، یک تگ بزن، مثلاً `v0.2.0`. بیلد خودکار یک Release با APK می‌سازد و `versionName` از روی تگ تنظیم می‌شود.
-۳. برنامه‌های نصب‌شده آخرین Release را چک می‌کنند و پیشنهاد نصب می‌دهند. ماژول `updater` مستقل است و در برنامه‌های دیگر هم قابل استفاده است.
+**فایل‌های `.github/workflows` از روی zip عوض نمی‌شوند.** (توکن داخلی GitHub اجازه‌ی تغییر workflow را ندارد.) اگر در یک نسخه workflow عوض شده بود، آن را مستقیم در سایت GitHub ویرایش کن (فایل ← قلم ← محتوا را جایگزین کن ← Commit).
 
-## بیلد
-با هر push به شاخه‌ی `main` یا از تب Actions با «Run workflow». APK امضاشده در بخش Artifacts می‌آید.
+## نسخه‌ها و فهرست تغییرات
+- `appVersionName` در `gradle.properties` نسخه‌ی نمایشی و نام Release است. با هر تغییر بالا می‌رود (قابلیت جدید: ۰٫۲٫۰ ← ۰٫۳٫۰، رفع باگ: ۰٫۲٫۰ ← ۰٫۲٫۱).
+- `versionCode` خودکار و زمان‌محور است و همیشه بالا می‌رود، پس نصب روی نسخه‌ی قبلی خراب نمی‌شود.
+- تغییرات هر نسخه در دو فایل نوشته می‌شود: `app/src/main/assets/changelog.txt` (انگلیسی) و `changelog-fa.txt` (فارسی)، با این قالب:
 
-## نسخه‌ها
-- `versionCode` خودکار است (دقیقه‌های گذشته از ۲۰۲۶-۰۱-۰۱)، پس همیشه بالا می‌رود.
-- `versionName` را در `gradle.properties` (`appVersionName`) عوض کن.
-- `applicationId` (`com.abolfazl.accesstube`) را بعد از اولین انتشار هرگز تغییر نده.
+      ## 0.3.0
+      - [new] متن تغییر. {search}
 
-## لینک کانال
-فقط در `app/src/main/java/com/abolfazl/accesstube/Config.kt` است.
+  برچسب `[new]`، `[fix]` یا `[improved]` است و `{...}` (اختیاری) صفحه‌ای است که آیتم می‌تواند باز کند:
+  `search`، `updates`، `settings`، `settings_updates`، `settings_accessibility`، `settings_community` و مشابه.
+- همین متن‌ها متن Release در GitHub هم می‌شوند و برنامه آن‌ها را به زبان گوشی نشان می‌دهد.
+
+## ماژول `updater` (قابل استفاده در برنامه‌های دیگر)
+یک ماژول مستقل که فقط به `androidx.core` وابسته است. پوشه‌ی `updater` را کپی کن و `UpdateConfig(owner, repo, assetPrefix)` را بده.
+برنامه‌ی میزبان باید `ReleaseParser.notesForLanguage` و `UpdateManager` را صدا بزند. نمونه‌ی کامل در `UpdateController.kt` است.
+Release باید فایل `.apk` داشته باشد؛ برای چند برنامه در یک مخزن، `assetPrefix` فایل درست را انتخاب می‌کند.
+
+## لینک کانال و مخزن
+فقط در `app/src/main/java/com/abolfazl/accesstube/Config.kt`.

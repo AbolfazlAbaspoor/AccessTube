@@ -47,8 +47,11 @@ class AppSettings(context: Context) {
     val hapticFeedback = BoolPref(sp, "haptic_feedback", true)
     val announceProgress = BoolPref(sp, "announce_progress", true)
 
-    // Updates
-    val autoCheckUpdates = BoolPref(sp, "auto_check_updates", true)
+    // Updates (off until the person agrees, like asking once on the second start)
+    val updatesAsked = BoolPref(sp, "updates_asked", false)
+    val autoCheckUpdates = BoolPref(sp, "auto_check_updates", false)
+    val autoDownloadUpdates = BoolPref(sp, "auto_download_updates", false)
+    val wifiOnlyUpdates = BoolPref(sp, "wifi_only_updates", false)
 
     // Community
     val showChannelPrompt = BoolPref(sp, "show_channel_prompt", true)

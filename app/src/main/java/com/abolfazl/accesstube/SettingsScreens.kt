@@ -43,6 +43,7 @@ private fun categorySummary(id: String): Int = when (id) {
 }
 
 fun openChannel(context: Context) {
+    Usage.mark("joined_channel")
     try {
         context.startActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse(Config.CHANNEL_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -67,8 +68,15 @@ fun SettingsHomeScreen(onOpen: (String) -> Unit) {
 }
 
 @Composable
-fun SettingsCategoryScreen(id: String, settings: AppSettings, updates: UpdateController) {
+fun SettingsCategoryScreen(
+    id: String,
+    settings: AppSettings,
+    updates: UpdateController,
+    onOpenRoute: (String) -> Unit,
+    onNeedNotifications: () -> Unit,
+) {
     val context = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(id) { Usage.mark("visited_$id") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         when (id) {
             "appearance" -> {
@@ -148,18 +156,35 @@ fun SettingsCategoryScreen(id: String, settings: AppSettings, updates: UpdateCon
             }
 
             "updates" -> {
+                SettingsLink(
+                    stringResource(R.string.updates_title),
+                    stringResource(R.string.updates_open_page_sum),
+                ) { onOpenRoute("updates") }
                 if (!updates.isConfigured) {
                     SettingsInfo(stringResource(R.string.cat_updates), stringResource(R.string.update_not_configured))
                 } else {
-                    SettingsLink(
-                        stringResource(R.string.check_updates),
-                        stringResource(R.string.check_updates_sum),
-                    ) { updates.check(silent = false) }
                     SettingsSwitch(
                         stringResource(R.string.auto_check_updates),
                         stringResource(R.string.auto_check_updates_sum),
                         settings.autoCheckUpdates.value,
-                        settings.autoCheckUpdates::set,
+                    ) {
+                        settings.autoCheckUpdates.set(it)
+                        settings.updatesAsked.set(true)
+                        if (it) onNeedNotifications()
+                    }
+                    SettingsSwitch(
+                        stringResource(R.string.auto_download_updates),
+                        stringResource(R.string.auto_download_updates_sum),
+                        settings.autoDownloadUpdates.value,
+                    ) {
+                        settings.autoDownloadUpdates.set(it)
+                        if (it) onNeedNotifications()
+                    }
+                    SettingsSwitch(
+                        stringResource(R.string.wifi_only_updates),
+                        stringResource(R.string.wifi_only_updates_sum),
+                        settings.wifiOnlyUpdates.value,
+                        settings.wifiOnlyUpdates::set,
                     )
                 }
             }

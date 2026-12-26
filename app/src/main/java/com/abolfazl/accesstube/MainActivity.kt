@@ -10,6 +10,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Usage.init(applicationContext)
         val settings = AppSettings(applicationContext)
         setContent { AccessTubeApp(settings) }
     }

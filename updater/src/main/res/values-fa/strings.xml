@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_channel">به‌روزرسانی‌ها</string>
+    <string name="updater_downloading_desc">در حال دانلود به‌روزرسانی</string>
+    <string name="updater_ready_title">%1$s %2$s آماده است</string>
+    <string name="updater_ready_text">برای نصب به‌روزرسانی بزنید.</string>
+</resources>

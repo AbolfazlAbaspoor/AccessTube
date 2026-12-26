@@ -1,0 +1,9 @@
+## 0.2.0
+- [new] Search YouTube and play videos with controls made for screen readers. {search}
+- [new] Pick a quality for each video, or listen with "Audio only" to save data and battery. {search}
+- [new] Change the playback speed and jump 10 seconds back or forward. {search}
+- [new] Updates and changes page: new versions are found on GitHub, downloaded in the background and checked before you install them. {updates}
+- [new] Tips made for you, chosen from what you have not tried yet. {updates}
+- [improved] Settings are split into pages. Choose how and when the app looks for updates. {settings_updates}
+## 0.1.0
+- [new] First version: settings pages and the invitation to our channel. {settings_community}

@@ -1,6 +1,15 @@
 package com.abolfazl.accesstube
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.abolfazl.updater.UpdateManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +38,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.util.UnstableApi
+import com.abolfazl.accesstube.player.PlayerController
 import com.abolfazl.accesstube.settings.AppSettings
 
 @Composable
@@ -62,20 +74,60 @@ fun AccessTubeApp(settings: AppSettings) {
     }
 }
 
+@androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppNavigation(settings: AppSettings) {
     val context = LocalContext.current
 
-    // Tiny back stack of routes: "home", "settings", "settings/<category>".
+    val searchState = remember { SearchState() }
+    val player = remember { PlayerController(context.applicationContext) }
+    DisposableEffect(Unit) { onDispose { player.release() } }
+    var videoUrl by rememberSaveable { mutableStateOf("") }
+
+    // Tiny back stack of routes: "home", "video", "settings", "settings/<category>".
     var stack by rememberSaveable { mutableStateOf(arrayListOf("home")) }
     fun push(route: String) { stack = ArrayList(stack + route) }
     fun pop() { if (stack.size > 1) stack = ArrayList(stack.dropLast(1)) }
     BackHandler(enabled = stack.size > 1) { pop() }
 
+    // A change or a tip can open a screen. Back from there leads to the home page.
+    fun openAction(action: String) {
+        stack = when {
+            action == "search" -> arrayListOf("home")
+            action == "updates" -> arrayListOf("home", "updates")
+            action == "settings" -> arrayListOf("home", "settings")
+            action.startsWith("settings_") ->
+                arrayListOf("home", "settings", SettingsRoutes.PREFIX + action.removePrefix("settings_"))
+            else -> stack
+        }
+    }
+
     val updates = remember { UpdateController(context.applicationContext) }
+
+    // Android 13 and later: ask for the notification permission (used for "update ready").
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    updates.requestNotifications = {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // After an update, show what is new once. A first install shows nothing.
+    var announcement by remember { mutableStateOf<List<ChangeRelease>?>(null) }
     LaunchedEffect(Unit) {
-        if (settings.autoCheckUpdates.value) updates.check(silent = true)
+        val current = UpdateManager.installedVersion(context)
+        val last = Usage.lastSeenVersion
+        if (last == null) {
+            Usage.lastSeenVersion = current
+        } else if (last != current) {
+            val news = ChangelogParser.since(ChangelogStore.load(context), last, current)
+            Usage.lastSeenVersion = current
+            if (news.isNotEmpty()) announcement = news
+        }
+        updates.onAppStart(settings)
     }
 
     // The channel invitation is decided once, when the app starts.
@@ -84,6 +136,8 @@ private fun AppNavigation(settings: AppSettings) {
     val route = stack.last()
     val titleRes = when {
         route == "home" -> R.string.home_title
+        route == "video" -> R.string.video_title
+        route == "updates" -> R.string.updates_title
         route == "settings" -> R.string.settings
         else -> categoryTitle(route.removePrefix(SettingsRoutes.PREFIX))
     }
@@ -109,16 +163,36 @@ private fun AppNavigation(settings: AppSettings) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                route == "home" -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.home_placeholder), style = MaterialTheme.typography.bodyLarge)
-                }
+                route == "home" -> SearchScreen(searchState, onOpen = { url ->
+                    videoUrl = url
+                    push("video")
+                })
+                route == "video" -> VideoScreen(videoUrl, player)
+                route == "updates" -> UpdatesScreen(updates, settings, onAction = ::openAction)
                 route == "settings" -> SettingsHomeScreen(onOpen = { push(SettingsRoutes.PREFIX + it) })
-                else -> SettingsCategoryScreen(route.removePrefix(SettingsRoutes.PREFIX), settings, updates)
+                else -> SettingsCategoryScreen(
+                    id = route.removePrefix(SettingsRoutes.PREFIX),
+                    settings = settings,
+                    updates = updates,
+                    onOpenRoute = { push(it) },
+                    onNeedNotifications = { updates.requestNotifications?.invoke() },
+                )
             }
         }
     }
 
-    UpdateDialogs(updates)
+    UpdateDialogHost(updates, settings)
+
+    announcement?.let { news ->
+        ChangeAnnouncementDialog(
+            news = news,
+            onMore = {
+                announcement = null
+                openAction("updates")
+            },
+            onClose = { announcement = null },
+        )
+    }
 
     if (showInvite) {
         ChannelInviteDialog(
@@ -158,5 +232,32 @@ private fun ChannelInviteDialog(onJoin: () -> Unit, onLater: (dontShowAgain: Boo
         },
         confirmButton = { TextButton(onClick = onJoin) { Text(stringResource(R.string.invite_join)) } },
         dismissButton = { TextButton(onClick = { onLater(dontShowAgain) }) { Text(stringResource(R.string.invite_later)) } },
+    )
+}
+
+@Composable
+private fun ChangeAnnouncementDialog(news: List<ChangeRelease>, onMore: () -> Unit, onClose: () -> Unit) {
+    val items = news.flatMap { it.items }.take(6)
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.announce_title, news.first().version)) },
+        text = {
+            Column(
+                Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items.forEach { item ->
+                    val tag = when (item.tag) {
+                        "new" -> stringResource(R.string.tag_new) + ": "
+                        "fix" -> stringResource(R.string.tag_fix) + ": "
+                        "improved" -> stringResource(R.string.tag_improved) + ": "
+                        else -> ""
+                    }
+                    Text(tag + item.text)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onMore) { Text(stringResource(R.string.announce_more)) } },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.announce_close)) } },
     )
 }
