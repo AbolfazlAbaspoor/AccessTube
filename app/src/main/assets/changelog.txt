@@ -1,3 +1,5 @@
+## 0.2.1
+- [fix] If a video cannot be prepared for playback, the app now shows a message instead of closing. {search}
 ## 0.2.0
 - [new] Search YouTube and play videos with controls made for screen readers. {search}
 - [new] Pick a quality for each video, or listen with "Audio only" to save data and battery. {search}

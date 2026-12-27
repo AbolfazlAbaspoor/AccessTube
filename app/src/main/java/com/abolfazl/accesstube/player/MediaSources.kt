@@ -55,20 +55,32 @@ class MediaSources {
 
     private fun single(stream: Stream, durationSeconds: Long): MediaSource {
         val url = stream.content
+        // YouTube streams always carry an itag. Streams of other services may not, so it can be null.
         val itag = stream.itagItem
         return when (stream.deliveryMethod) {
             DeliveryMethod.HLS ->
                 HlsMediaSource.Factory(hlsFactory).createMediaSource(MediaItem.fromUri(url))
 
             DeliveryMethod.DASH -> {
-                val manifest = YoutubeOtfDashManifestCreator.fromOtfStreamingUrl(url, itag, durationSeconds)
-                dash(manifest, stream)
+                if (itag != null) {
+                    // YouTube "OTF" stream: the Extractor builds a DASH manifest from the stream address.
+                    dash(YoutubeOtfDashManifestCreator.fromOtfStreamingUrl(url, itag, durationSeconds), stream)
+                } else {
+                    // Without an itag nothing can be built: the content is already a DASH manifest,
+                    // either its address or its text.
+                    if (stream.isUrl) {
+                        DashMediaSource.Factory(dashFactory).createMediaSource(MediaItem.fromUri(url))
+                    } else {
+                        dash(url, stream)
+                    }
+                }
             }
 
             else -> {
-                // PROGRESSIVE_HTTP. Muxed video+audio streams can be played as they are.
+                // PROGRESSIVE_HTTP. Muxed video+audio streams, and streams without an itag
+                // (no manifest can be built for them), are played as they are.
                 val muxed = stream is VideoStream && !stream.isVideoOnly()
-                if (muxed) {
+                if (muxed || itag == null) {
                     progressive(url)
                 } else {
                     try {

@@ -85,7 +85,13 @@ class PlayerController(context: Context) {
     /** Starts [option]. When switching quality, pass the old position to continue from there. */
     fun play(option: PlaybackOption, durationSeconds: Long, startPositionMs: Long = 0L) {
         errorMessage = null
-        val source = sources.build(option, durationSeconds)
+        val source = try {
+            sources.build(option, durationSeconds)
+        } catch (e: Exception) {
+            // For example when the Extractor cannot build a manifest. Show it instead of crashing.
+            errorMessage = e.message ?: e.javaClass.simpleName
+            return
+        }
         player.setMediaSource(source, startPositionMs)
         player.prepare()
         player.playWhenReady = true
