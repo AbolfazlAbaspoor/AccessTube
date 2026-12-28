@@ -110,7 +110,8 @@ class PlayerController(context: Context) {
 
     fun seekBy(deltaMs: Long) = seekTo(player.currentPosition + deltaMs)
 
-    fun setSpeed(value: Float) {
+    // Not named setSpeed: the property "speed" already has a JVM method setSpeed(float).
+    fun setPlaybackSpeed(value: Float) {
         speed = value
         player.playbackParameters = PlaybackParameters(value)
     }

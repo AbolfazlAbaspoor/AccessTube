@@ -192,7 +192,7 @@ private fun ReadyContent(
         selected = controller.speed.toString(),
         onSelect = {
             Usage.mark("speed")
-            controller.setSpeed(it.toFloat())
+            controller.setPlaybackSpeed(it.toFloat())
         },
     )
 

@@ -69,6 +69,13 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        resources {
+            // Same precaution as NewPipe, which uses the same Extractor: stray files of jsoup
+            excludes += setOf("META-INF/README.md", "META-INF/CHANGES", "META-INF/COPYRIGHT")
+        }
+    }
 }
 
 gradle.taskGraph.whenReady {
