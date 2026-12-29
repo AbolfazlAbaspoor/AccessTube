@@ -43,6 +43,12 @@ class AppSettings(context: Context) {
     val downloadQuality = StringPref(sp, "download_quality", "best")
     val wifiOnlyDownloads = BoolPref(sp, "wifi_only_downloads", false)
 
+    // Actions (TalkBack menu or buttons). The lists are saved as text like "copy_link:menu,share_link:button".
+    val actionsMode = StringPref(sp, "actions_mode", "direct")
+    val buttonsWithoutReader = BoolPref(sp, "actions_buttons_without_reader", true)
+    val listActions = StringPref(sp, "actions_list", "")
+    val playerActions = StringPref(sp, "actions_player", "")
+
     // Accessibility
     val hapticFeedback = BoolPref(sp, "haptic_feedback", true)
     val announceProgress = BoolPref(sp, "announce_progress", true)

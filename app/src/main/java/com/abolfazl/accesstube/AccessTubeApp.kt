@@ -84,6 +84,7 @@ private fun AppNavigation(settings: AppSettings) {
     val player = remember { PlayerController(context.applicationContext) }
     DisposableEffect(Unit) { onDispose { player.release() } }
     var videoUrl by rememberSaveable { mutableStateOf("") }
+    var videoAudioOnly by rememberSaveable { mutableStateOf(false) }
 
     // Tiny back stack of routes: "home", "video", "settings", "settings/<category>".
     var stack by rememberSaveable { mutableStateOf(arrayListOf("home")) }
@@ -163,11 +164,12 @@ private fun AppNavigation(settings: AppSettings) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                route == "home" -> SearchScreen(searchState, onOpen = { url ->
+                route == "home" -> SearchScreen(searchState, settings, onOpen = { url, audioOnly ->
                     videoUrl = url
+                    videoAudioOnly = audioOnly
                     push("video")
                 })
-                route == "video" -> VideoScreen(videoUrl, player)
+                route == "video" -> VideoScreen(videoUrl, videoAudioOnly, player, settings)
                 route == "updates" -> UpdatesScreen(updates, settings, onAction = ::openAction)
                 route == "settings" -> SettingsHomeScreen(onOpen = { push(SettingsRoutes.PREFIX + it) })
                 else -> SettingsCategoryScreen(

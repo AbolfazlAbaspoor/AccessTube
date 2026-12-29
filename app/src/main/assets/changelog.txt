@@ -1,3 +1,8 @@
+## 0.3.0
+- [new] Actions for every video in a list and for the player: play audio only, copy or share the link, open in the browser, copy the title, more from the channel, faster and slower. {settings_actions}
+- [new] Choose how actions appear in TalkBack: all of them directly in the actions menu, or one item named Actions that opens a list. {settings_actions}
+- [new] For each action choose TalkBack's actions menu, a button next to the video, or hidden, and put them in your own order. {settings_actions_list}
+- [improved] When YouTube refuses to give a video (the "not a bot" check), the app now explains it and offers to try again or to open the video in the browser. {search}
 ## 0.2.1
 - [fix] If a video cannot be prepared for playback, the app now shows a message instead of closing. {search}
 ## 0.2.0

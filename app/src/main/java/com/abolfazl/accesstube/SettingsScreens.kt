@@ -8,16 +8,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.abolfazl.accesstube.settings.AppSettings
 
 object SettingsRoutes {
     const val PREFIX = "settings/"
-    val categories = listOf("appearance", "playback", "downloads", "accessibility", "account", "updates", "community", "about")
+    val categories = listOf("appearance", "playback", "downloads", "accessibility", "actions", "account", "updates", "community", "about")
 }
 
 fun categoryTitle(id: String): Int = when (id) {
@@ -25,6 +31,9 @@ fun categoryTitle(id: String): Int = when (id) {
     "playback" -> R.string.cat_playback
     "downloads" -> R.string.cat_downloads
     "accessibility" -> R.string.cat_accessibility
+    "actions" -> R.string.cat_actions
+    "actions_list" -> R.string.actions_list_title
+    "actions_player" -> R.string.actions_player_title
     "account" -> R.string.cat_account
     "updates" -> R.string.cat_updates
     "community" -> R.string.cat_community
@@ -36,6 +45,7 @@ private fun categorySummary(id: String): Int = when (id) {
     "playback" -> R.string.cat_playback_sum
     "downloads" -> R.string.cat_downloads_sum
     "accessibility" -> R.string.cat_accessibility_sum
+    "actions" -> R.string.cat_actions_sum
     "account" -> R.string.cat_account_sum
     "updates" -> R.string.cat_updates_sum
     "community" -> R.string.cat_community_sum
@@ -151,6 +161,36 @@ fun SettingsCategoryScreen(
                 )
             }
 
+            "actions" -> {
+                SettingsChoice(
+                    title = stringResource(R.string.actions_mode),
+                    options = listOf(
+                        "direct" to stringResource(R.string.actions_mode_direct),
+                        "grouped" to stringResource(R.string.actions_mode_grouped),
+                    ),
+                    selected = settings.actionsMode.value,
+                    onSelect = settings.actionsMode::set,
+                )
+                SettingsSwitch(
+                    stringResource(R.string.actions_buttons_without_reader),
+                    stringResource(R.string.actions_buttons_without_reader_sum),
+                    settings.buttonsWithoutReader.value,
+                    settings.buttonsWithoutReader::set,
+                )
+                SettingsLink(
+                    stringResource(R.string.actions_list_title),
+                    stringResource(R.string.actions_list_sum),
+                ) { onOpenRoute(SettingsRoutes.PREFIX + "actions_list") }
+                SettingsLink(
+                    stringResource(R.string.actions_player_title),
+                    stringResource(R.string.actions_player_sum),
+                ) { onOpenRoute(SettingsRoutes.PREFIX + "actions_player") }
+            }
+
+            "actions_list" -> ActionConfigEditor(settings.listActions, LIST_ACTION_DEFAULTS)
+
+            "actions_player" -> ActionConfigEditor(settings.playerActions, PLAYER_ACTION_DEFAULTS)
+
             "account" -> {
                 SettingsInfo(stringResource(R.string.cat_account), stringResource(R.string.account_info))
             }
@@ -215,4 +255,51 @@ fun SettingsCategoryScreen(
             }
         }
     }
+}
+
+/** Lets the person choose where each action is shown and in which order. */
+@Composable
+private fun ActionConfigEditor(pref: com.abolfazl.accesstube.settings.StringPref, defaults: List<ActionEntry>) {
+    val config = ActionConfig.decode(pref.value, defaults)
+    val placementOptions = listOf(
+        Placement.MENU.code to stringResource(R.string.placement_menu),
+        Placement.BUTTON.code to stringResource(R.string.placement_button),
+        Placement.HIDDEN.code to stringResource(R.string.placement_hidden),
+    )
+    Text(
+        stringResource(R.string.actions_editor_hint),
+        modifier = androidx.compose.ui.Modifier.padding(16.dp),
+    )
+    config.entries.forEach { entry ->
+        val name = stringResource(actionLabelRes(entry.id))
+        SettingsChoice(
+            title = name,
+            options = placementOptions,
+            selected = entry.placement.code,
+            onSelect = { code ->
+                Placement.fromCode(code)?.let { pref.set(config.setPlacement(entry.id, it).encode()) }
+            },
+        )
+        val upDescription = stringResource(R.string.move_up_for, name)
+        val downDescription = stringResource(R.string.move_down_for, name)
+        androidx.compose.foundation.layout.Row(
+            androidx.compose.ui.Modifier.padding(horizontal = 16.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        ) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = { pref.set(config.moveUp(entry.id).encode()) },
+                enabled = config.canMoveUp(entry.id),
+                modifier = androidx.compose.ui.Modifier.semantics { contentDescription = upDescription },
+            ) { Text(stringResource(R.string.move_up)) }
+            androidx.compose.material3.OutlinedButton(
+                onClick = { pref.set(config.moveDown(entry.id).encode()) },
+                enabled = config.canMoveDown(entry.id),
+                modifier = androidx.compose.ui.Modifier.semantics { contentDescription = downDescription },
+            ) { Text(stringResource(R.string.move_down)) }
+        }
+    }
+    androidx.compose.material3.OutlinedButton(
+        onClick = { pref.set("") },
+        modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(16.dp),
+    ) { Text(stringResource(R.string.actions_reset)) }
 }
